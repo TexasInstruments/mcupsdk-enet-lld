@@ -80,6 +80,7 @@ mcasp1.rxClkDiv                                = 1;
 mcasp1.rxHclkCalculated                        = 12288000;
 mcasp1.rxBclkCalculated                        = 12288000;
 mcasp1.rxClkApplyAlert                         = false;
+mcasp1.rxFsPolarity                            = 0;
 mcasp1.MCASP.$assignAllowConflicts             = "MCASP4";
 mcasp1.MCASP.AFSX.$assignAllowConflicts        = "MCASP4_AFSX";
 mcasp1.MCASP.ACLKX.$used                       = false;

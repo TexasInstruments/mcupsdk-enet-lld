@@ -175,7 +175,7 @@ const lnkfiles = {
 
 const syscfgfile = "../example.syscfg";
 
-const readmeDoxygenPageTag = "EXAMPLES_ENET_CPSW_AVB_AUDIO_DEMO";
+const readmeDoxygenPageTag = "EXAMPLES_ENET_CPSW_CDCE_CRF";
 
 const templates_freertos_r5f =
 [
