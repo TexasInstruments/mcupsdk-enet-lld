@@ -282,66 +282,97 @@ static int32_t EnetLayer2_applyForwardModeAllQueues(Enet_Handle hEnet, uint32_t 
     return status;
 }
 
+#if (ENET_SYSCFG_ENABLE_EXTPHY == 0U)
+static int32_t EnetLayer2_findPortInstance(const EnetMp_PerCtxt *perCtxt, uint32_t numPerCtxts,
+                                           Enet_MacPort macPort, uint32_t *instIdx)
+{
+    uint32_t i;
+    uint32_t j;
+
+    for (i = 0U; i < numPerCtxts; i++)
+    {
+        for (j = 0U; j < perCtxt[i].macPortNum; j++)
+        {
+            if (perCtxt[i].macPort[j] == macPort)
+            {
+                *instIdx = i;
+                return ENET_SOK;
+            }
+        }
+    }
+
+    return ENET_EFAIL;
+}
+
+static int32_t EnetLayer2_setPortLinkSpeed(EnetMp_PerCtxt *perCtxt, uint32_t instIdx,
+                                           uint8_t phyPortNum, uint8_t linkSpeed)
+{
+    Enet_Handle  hEnet = perCtxt[instIdx].handleInfo.hEnet;
+    Icssg_Handle hIcssg;
+    uint32_t     mdioBaseAddr = 0U;
+
+    if (hEnet == NULL)
+    {
+        EnetAppUtils_print("ERROR: NULL Enet handle for instance %u\r\n", instIdx);
+        return ENET_EFAIL;
+    }
+
+    hIcssg = (Icssg_Handle)(hEnet->enetPer);
+    if (hIcssg == NULL)
+    {
+        EnetAppUtils_print("ERROR: NULL ICSSG handle for instance %u\r\n", instIdx);
+        return ENET_EFAIL;
+    }
+
+#if (ENET_SYSCFG_ENABLE_MDIO_MANUALMODE == 0U)
+    mdioBaseAddr = (uint32_t)((PRUICSS_HwAttrs *)(hIcssg->pruss->hPruss->hwAttrs))->miiMdioRegBase;
+#endif
+
+    return EnetLayer2_setLinkSpeed(hIcssg, mdioBaseAddr, phyPortNum, linkSpeed);
+}
+#endif /* ENET_SYSCFG_ENABLE_EXTPHY == 0U */
+
 void EnetLayer2_showLinkSpeedMenu(EnetMp_PerCtxt *perCtxt, uint32_t numPerCtxts)
 {
-    uint32_t instIdx;
+    uint32_t instIdx = 0U;
     uint8_t  phyPortNum;
     uint8_t  linkSpeed;
+    uint8_t  portNum;
     int32_t  status = ENET_SOK;
     int32_t  portStatus;
 
-    instIdx    = EnetLayer2_selectInstance(numPerCtxts);
     phyPortNum = (uint8_t)EnetLayer2_promptUint(
         "\r\nSelect PHY port number (1 or 2) or 3 for BOTH ports: ", 1U, 3U);
     linkSpeed  = (uint8_t)EnetLayer2_promptUint(
         "\r\nSelect link speed [0 : 1G(default)  1 : 100M   2 : 10M] : ", 0U, 2U);
 
 #if (ENET_SYSCFG_ENABLE_EXTPHY == 0U)
+    for (portNum = 1U; portNum <= 2U; portNum++)
     {
-        Enet_Handle   hEnet = perCtxt[instIdx].handleInfo.hEnet;
-        Icssg_Handle  hIcssg;
-        uint32_t      mdioBaseAddr = 0U;
-
-        if (hEnet == NULL)
+        if ((phyPortNum & portNum) == 0U)
         {
-            EnetAppUtils_print("ERROR: NULL Enet handle for instance %u\r\n", instIdx);
-            return;
+            continue;
         }
 
-        hIcssg = (Icssg_Handle)(hEnet->enetPer);
-        if (hIcssg == NULL)
+        if (EnetLayer2_findPortInstance(perCtxt, numPerCtxts, (Enet_MacPort)(portNum - 1U),
+                                        &instIdx) != ENET_SOK)
         {
-            EnetAppUtils_print("ERROR: NULL ICSSG handle for instance %u\r\n", instIdx);
-            return;
+            EnetAppUtils_print("ERROR: no instance owns MAC port %u\r\n", portNum);
+            status = ENET_EFAIL;
+            continue;
         }
 
-#if (ENET_SYSCFG_ENABLE_MDIO_MANUALMODE == 0U)
-        mdioBaseAddr = (uint32_t)((PRUICSS_HwAttrs *)(hIcssg->pruss->hPruss->hwAttrs))->miiMdioRegBase;
-#endif
+        portStatus = EnetLayer2_setPortLinkSpeed(perCtxt, instIdx, portNum, linkSpeed);
+        if (portStatus != ENET_SOK)
+        {
+            EnetAppUtils_print("ERROR: failed to configure port %u: %d\r\n", portNum, portStatus);
+            status = portStatus;
+        }
+    }
 
-        if (phyPortNum & 1U)
-        {
-            portStatus = EnetLayer2_setLinkSpeed(hIcssg, mdioBaseAddr, 1U, linkSpeed);
-            if (portStatus != ENET_SOK)
-            {
-                EnetAppUtils_print("ERROR: failed to configure port 1: %d\r\n", portStatus);
-                status = portStatus;
-            }
-        }
-        if (phyPortNum & 2U)
-        {
-            portStatus = EnetLayer2_setLinkSpeed(hIcssg, mdioBaseAddr, 2U, linkSpeed);
-            if (portStatus != ENET_SOK)
-            {
-                EnetAppUtils_print("ERROR: failed to configure port 2: %d\r\n", portStatus);
-                status = portStatus;
-            }
-        }
-
-        if (status == ENET_SOK)
-        {
-            EnetAppUtils_print("Link speed configuration complete\r\n");
-        }
+    if (status == ENET_SOK)
+    {
+        EnetAppUtils_print("Link speed configuration complete\r\n");
     }
 #else
     EnetAppUtils_print("ERROR: link speed is not supported in EXTPHY builds\r\n");
@@ -442,16 +473,42 @@ void EnetLayer2_showQueueForwardModeMenu(EnetMp_PerCtxt *perCtxt, uint32_t numPe
     }
 }
 
+bool EnetLayer2_isSwitchBuild(const EnetMp_PerCtxt *perCtxt, uint32_t numPerCtxts)
+{
+    uint32_t i;
+
+    for (i = 0U; i < numPerCtxts; i++)
+    {
+        if (perCtxt[i].enetType == ENET_ICSSG_SWITCH)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 void EnetLayer2_showSwitchConfigMenu(EnetMp_PerCtxt *perCtxt, uint32_t numPerCtxts, uint32_t coreId)
 {
     uint32_t choice;
+    bool     isSwitch = EnetLayer2_isSwitchBuild(perCtxt, numPerCtxts);
 
     do
     {
-        EnetAppUtils_print("\r\nSwitch Configuration Menu:\r\n");
+        if (isSwitch)
+        {
+            EnetAppUtils_print("\r\nSwitch Configuration Menu:\r\n");
+        }
+        else
+        {
+            EnetAppUtils_print("\r\nDUAL-MAC Configuration Menu:\r\n");
+        }
         EnetAppUtils_print(" 1 - Configure link speed\r\n");
-        EnetAppUtils_print(" 2 - Configure forwarding mode (all queues)\r\n");
-        EnetAppUtils_print(" 3 - Configure forwarding mode (single queue)\r\n");
+        if (isSwitch)
+        {
+            EnetAppUtils_print(" 2 - Configure forwarding mode (all queues)\r\n");
+            EnetAppUtils_print(" 3 - Configure forwarding mode (single queue)\r\n");
+        }
         EnetAppUtils_print(" 0 - Back\r\n");
         EnetAppUtils_print("Enter choice: ");
         /* Pre-set to an invalid choice so a non-numeric entry reaches the
@@ -465,10 +522,20 @@ void EnetLayer2_showSwitchConfigMenu(EnetMp_PerCtxt *perCtxt, uint32_t numPerCtx
                 EnetLayer2_showLinkSpeedMenu(perCtxt, numPerCtxts);
                 break;
             case 2U:
-                EnetLayer2_showForwardModeMenu(perCtxt, numPerCtxts, coreId);
+                if (isSwitch)
+                {
+                    EnetLayer2_showForwardModeMenu(perCtxt, numPerCtxts, coreId);
+                    break;
+                }
+                EnetAppUtils_print("Invalid choice\r\n");
                 break;
             case 3U:
-                EnetLayer2_showQueueForwardModeMenu(perCtxt, numPerCtxts, coreId);
+                if (isSwitch)
+                {
+                    EnetLayer2_showQueueForwardModeMenu(perCtxt, numPerCtxts, coreId);
+                    break;
+                }
+                EnetAppUtils_print("Invalid choice\r\n");
                 break;
             case 0U:
                 break;

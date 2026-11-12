@@ -48,6 +48,15 @@ extern "C" {
 /* ========================================================================== */
 
 /*!
+ * \brief Return true if any peripheral context is a switch build.
+ *
+ * \param perCtxt     Array of peripheral contexts
+ * \param numPerCtxts Number of valid entries in perCtxt
+ */
+bool EnetLayer2_isSwitchBuild(const EnetMp_PerCtxt *perCtxt,
+                              uint32_t numPerCtxts);
+
+/*!
  * \brief Display the switch configuration menu and dispatch to the selected
  *        sub-option (link speed, forwarding mode, or per-queue forwarding mode).
  *

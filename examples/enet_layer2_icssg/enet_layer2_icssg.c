@@ -197,7 +197,7 @@ static EnetMp_contextName testParamsName[] =
 /*                          Function Definitions                              */
 /* ========================================================================== */
 
-static void EnetMp_showMenu(void)
+static void EnetMp_showMenu(EnetMp_PerCtxt *perCtxt, uint32_t numPerCtxts)
 {
     EnetAppUtils_print("\nEnet Multiport Menu:\r\n");
     EnetAppUtils_print(" 'T'  -  Enable timestamp prints\r\n");
@@ -207,7 +207,14 @@ static void EnetMp_showMenu(void)
     EnetAppUtils_print(" 'm'  -  Show allocated MAC addresses\r\n");
     EnetAppUtils_print(" 'd'  -  Enable dscp based priority mapping\r\n");
     EnetAppUtils_print(" 'f'  -  Read all ICSSG FDB slots\r\n");
-    EnetAppUtils_print(" 'c'  -  Switch configuration menu (link speed / forwarding mode)\r\n");
+    if (EnetLayer2_isSwitchBuild(perCtxt, numPerCtxts))
+    {
+        EnetAppUtils_print(" 'c'  -  Switch configuration menu (link speed / forwarding mode)\r\n");
+    }
+    else
+    {
+        EnetAppUtils_print(" 'c'  -  DUAL-MAC configuration menu (link speed)\r\n");
+    }
     EnetAppUtils_print(" 'x'  -  Stop the test\r\n\n");
 }
 
@@ -253,7 +260,7 @@ void EnetMp_mainTask(void *args)
     if (status == ENET_SOK)
     {
         /* Wait for user input to exit the test */
-        EnetMp_showMenu();
+        EnetMp_showMenu(gEnetMp.perCtxt, gEnetMp.numPerCtxts);
         while (true)
         {
             option = ' ';
@@ -305,7 +312,7 @@ void EnetMp_mainTask(void *args)
             else
             {
                 EnetAppUtils_print("Invalid option, try again...\r\n");
-                EnetMp_showMenu();
+                EnetMp_showMenu(gEnetMp.perCtxt, gEnetMp.numPerCtxts);
             }
             TaskP_yield();
         }
