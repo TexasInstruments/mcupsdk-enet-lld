@@ -53,9 +53,6 @@
 #define CPSW_ENET_CTRL_MODE_RMII                     (1U)
 #define CPSW_ENET_CTRL_MODE_RGMII                    (2U)
 
-#define ENET_SOC_CPSW_POST_RESET_WAIT_DURATION_NS    (200U)
-#define ENET_SOC_CPSW_RESET_BIT_HOLD_DURATION_NS     (200U)
-
 /* ========================================================================== */
 /*                         Structure Declarations                             */
 /* ========================================================================== */

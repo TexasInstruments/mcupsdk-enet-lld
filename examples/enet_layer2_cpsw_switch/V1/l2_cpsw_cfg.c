@@ -104,6 +104,7 @@ void EnetApp_showMenu(void)
     EnetAppUtils_print(" 'r'  -  Reset statistics\r\n");
     EnetAppUtils_print(" 'm'  -  Show allocated MAC addresses\r\n");
     EnetAppUtils_print(" 'p'  -  Enable Policer for rate limiting\r\n");
+    EnetAppUtils_print(" 't'  -  Trigger CPSW hard reset\r\n");
     EnetAppUtils_print(" 'x'  -  Stop the test\r\n\n");
 }
 
@@ -613,12 +614,13 @@ void EnetApp_triggerReset(EnetApp_PerCtxt *perCtxt)
                             &enetType,
                             &instId);
 
+
     Enet_notify_t hardResetCpsw =
     {
         .cbFxn = &EnetSoC_toggleCPSWResetBit,
         .cbArg = NULL,
     };
-    /* Saving Enet handle context and closing it*/
+     /* Saving Enet handle context and closing it*/
     status = Enet_hardResetCpsw(perCtxt->hEnet, enetType, instId, &hardResetCpsw);
     EnetAppUtils_assert(status == ENET_SOK);
 }

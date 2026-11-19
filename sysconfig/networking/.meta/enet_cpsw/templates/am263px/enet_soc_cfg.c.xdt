@@ -204,6 +204,8 @@ Cpsw_Obj gEnetSoc_cpsw3g =
         .registerEventCb = NULL,
         .unregisterEventCb = NULL,
         .close        = &Cpsw_close,
+        .saveCtxt     = &Cpsw_saveCtxt,
+        .restoreCtxt  = &Cpsw_restoreCtxt,
     },
 
     /* Host port module object */
@@ -798,5 +800,13 @@ uint32_t EnetSoC_mapApp2CpdmaCoreId(uint32_t appCoreId)
 
 void EnetSoC_toggleCPSWResetBit(void *pArg)
 {
-    EnetAppUtils_print("CPSW Reset is not supported in this platform");
+    /* CPSW RESET start*/
+    SOC_setResetCPSWBit();
+
+    EnetUtils_delayNs(ENET_SOC_CPSW_RESET_BIT_HOLD_DURATION_NS);
+
+    SOC_clearResetCPSWBit();
+
+    EnetUtils_delayNs(ENET_SOC_CPSW_POST_RESET_WAIT_DURATION_NS);
+   /* CPSW RESET complete*/
 }
