@@ -138,6 +138,28 @@ const defines_r5f_cdce_mcr = {
     ],
 };
 
+const defines_r5f_autophy_mcr = {
+    common: [
+        "SOC_AM275X",
+        "CORE_R5F",
+        "ENET_ENABLE_PER_CPSW=1",
+        'PRINT_FORMAT_NO_WARNING',
+        'SITARA',
+        'NO_GETOPT_LONG=1',
+        'UB_LOGCAT=5',
+        'TSNAPP_LOGLEVEL=\\\"4,ubase:45,cbase:45,uconf:45,gptp:33,lldp:45,avtp:45,nconf:45\\\"',
+        'AVTP_ENABLED=1',
+        'AVB_AUDIO_PLAYBACK_DEMO',
+        'AVTP_HAVE_NO_SIGNAL=1',
+        'AVTP_DIRECT_MODE=1',
+        'GPTP_ENABLED=1',
+        'GPTP_QUICKSYNC=1',
+        'GPTP_MASTER=1',
+        'AVTP_CRF_TALKER=1',
+        'AUTOPHY_MCR=1',
+    ],
+};
+
 const cflags_r5f = {
     common: [
         "--include tsn_buildconf/sitara_buildconf.h",
@@ -192,6 +214,7 @@ const templates_freertos_r5f =
 
 const buildOptionCombos = [
     { device: device, cpu: "r5fss0-0", cgt: "ti-arm-clang", board: "am275x-evm-dp83867/am275x-evm", os: "freertos"},
+    { device: device, cpu: "r5fss0-0", cgt: "ti-arm-clang", board: "am275x-evm-dp83tg721/am275x-evm", os: "freertos"},
 ];
 
 function getComponentProperty() {
@@ -232,7 +255,14 @@ function getComponentBuildProperty(buildOption) {
             build_property.libdirs = libdirs_freertos_cpy;
             build_property.libs = libs_freertos_r5f;
             build_property.templates = templates_freertos_r5f;
-            build_property.defines = defines_r5f_cdce_mcr;
+            if (buildOption.board.match(/dp83867*/))
+            {
+                build_property.defines = defines_r5f_cdce_mcr;
+            }
+            if (buildOption.board.match(/dp83tg721*/))
+            {
+                build_property.defines = defines_r5f_autophy_mcr;
+            }
             build_property.cflags = cflags_r5f;
             build_property.lflags = lflags_r5f;
             build_property.projectspecLnkPath = linker_includePath_freertos;
