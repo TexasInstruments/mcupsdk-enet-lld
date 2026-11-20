@@ -21,14 +21,14 @@ endif
 PROFILE?=release
 ConfigName:=$(PROFILE)
 
-OUTNAME:=cdce_crf_slave.$(PROFILE).out
+OUTNAME:=crf_slave.$(PROFILE).out
 
 BOOTIMAGE_PATH=$(abspath .)
-BOOTIMAGE_NAME:=cdce_crf_slave.$(PROFILE).mcelf
-BOOTIMAGE_NAME_XIP:=cdce_crf_slave.$(PROFILE).mcelf_xip
-BOOTIMAGE_NAME_SIGNED:=cdce_crf_slave.$(PROFILE).mcelf.signed
-BOOTIMAGE_NAME_HS:=cdce_crf_slave.$(PROFILE).mcelf.hs
-BOOTIMAGE_NAME_HS_FS:=cdce_crf_slave.$(PROFILE).mcelf.hs_fs
+BOOTIMAGE_NAME:=crf_slave.$(PROFILE).mcelf
+BOOTIMAGE_NAME_XIP:=crf_slave.$(PROFILE).mcelf_xip
+BOOTIMAGE_NAME_SIGNED:=crf_slave.$(PROFILE).mcelf.signed
+BOOTIMAGE_NAME_HS:=crf_slave.$(PROFILE).mcelf.hs
+BOOTIMAGE_NAME_HS_FS:=crf_slave.$(PROFILE).mcelf.hs_fs
 TARGETS := $(BOOTIMAGE_NAME)
 ifeq ($(DEVICE_TYPE), HS)
    TARGETS += $(BOOTIMAGE_NAME_HS)
@@ -45,7 +45,7 @@ FILES_common := \
 	default_flow_cpsw.c \
 	main.c \
 	board.c \
-	cdce_crf_app.c \
+	crf_app.c \
 	ti_drivers_config.c \
 	ti_drivers_open_close.c \
 	ti_board_config.c \
@@ -62,8 +62,8 @@ FILES_common := \
 
 FILES_PATH_common = \
 	.. \
-	$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_slave \
-	$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/cdce_crf \
+	$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_slave \
+	$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/media_clock_recovery_demo \
 	$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn \
 	$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/nrt_flow \
 	generated \
@@ -72,7 +72,7 @@ INCLUDES_common := \
 	-I${CG_TOOL_ROOT}/include/c \
 	-I${MCU_PLUS_SDK_PATH}/source \
 	-I$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/clock_sync \
-	-I$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/cdce_crf \
+	-I$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/media_clock_recovery_demo \
 	-I$(MCU_PLUS_SDK_PATH)/source/networking/tsn/tsn-stack/tsn_avb/avb_if \
 	-I${MCU_PLUS_SDK_PATH}/source/board/ethphy/enet/rtos_drivers/include \
 	-I${MCU_PLUS_SDK_PATH}/source/board/ethphy/port \
@@ -305,7 +305,7 @@ clean:
 	$(RMDIR) generated/
 
 scrub:
-	@echo  Scrubing: am275x:r5fss0-0:freertos:ti-arm-clang cdce_crf_slave ...
+	@echo  Scrubing: am275x:r5fss0-0:freertos:ti-arm-clang crf_slave ...
 	$(RMDIR) obj
 ifeq ($(OS),Windows_NT)
 	$(RM) \*.out

@@ -10,8 +10,8 @@
     </applicability>
 
     <project
-        title="Cdce Crf Slave"
-        name = "cdce_crf_slave_am275x-evm-dp83867_am275x-evm_r5fss0-0_freertos_ti-arm-clang"
+        title="Crf Master"
+        name = "crf_master_am275x-evm-dp83867_am275x-evm_r5fss0-0_freertos_ti-arm-clang"
         products="sysconfig;com.ti.MCU_PLUS_SDK_AMXXX"
         configurations="
             Debug,
@@ -32,7 +32,7 @@
             -I${CG_TOOL_ROOT}/include/c
             -I${MCU_PLUS_SDK_PATH}/source
             -I$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/clock_sync
-            -I$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/cdce_crf
+            -I$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/media_clock_recovery_demo
             -I$(MCU_PLUS_SDK_PATH)/source/networking/tsn/tsn-stack/tsn_avb/avb_if
             -I${MCU_PLUS_SDK_PATH}/source/board/ethphy/enet/rtos_drivers/include
             -I${MCU_PLUS_SDK_PATH}/source/board/ethphy/port
@@ -88,9 +88,8 @@
             -DAVTP_DIRECT_MODE=1
             -DGPTP_ENABLED=1
             -DGPTP_QUICKSYNC=1
-            -DGPTP_SLAVE=1
-            -DMCASP_PLAYBACK=1
-            -DAVTP_CRF_LISTENER=1
+            -DGPTP_MASTER=1
+            -DAVTP_CRF_TALKER=1
             -DCDCE_MCR=1
         "
         linkerBuildOptions="
@@ -103,7 +102,7 @@
             -i${MCU_PLUS_SDK_PATH}/source/networking/tsn/tsn-stack/license_lib
             -i${CG_TOOL_ROOT}/lib
             -i${PROJECT_BUILD_DIR}/syscfg
-            -m=cdce_crf_slave.${ConfigName}.map
+            -m=crf_master.${ConfigName}.map
             --diag_suppress=10063
             --priority
             --ram_model
@@ -120,7 +119,7 @@
             --context r5fss0-0 --part AM2754 --package ANJ
         "
 
-        description="A Cdce Crf Slave FREERTOS project">
+        description="A Crf Master FREERTOS project">
 
         <configuration name="Debug"
             compilerBuildOptions="
@@ -189,7 +188,7 @@
         </file>
         <file path="../../../../../board.c" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>
-        <file path="../../../../../cdce_crf_app.c" openOnCreation="false" excludeFromBuild="false" action="copy">
+        <file path="../../../../../crf_app.c" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>
         <file path="../../../../../../common.h" openOnCreation="false" excludeFromBuild="false" action="copy">
         </file>

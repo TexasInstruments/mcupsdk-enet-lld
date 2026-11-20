@@ -14,7 +14,7 @@ const files = {
         "default_flow_cpsw.c",
         "main.c",
         "board.c",
-        "cdce_crf_app.c",
+        "crf_app.c",
     ],
 };
 
@@ -35,8 +35,8 @@ const incfiles = {
 const filedirs = {
     common: [
         "..",
-        "$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/cdce_crf/cdce_crf_slave",
-        "$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/cdce_crf",
+        "$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/media_clock_recovery_demo/crf_master",
+        "$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/media_clock_recovery_demo",
         "$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn",
         "$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/nrt_flow",
     ],
@@ -58,7 +58,7 @@ const libdirs_freertos = {
 const includes_freertos_r5f = {
     common: [
         "$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/clock_sync",
-        "$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/cdce_crf",
+        "$(MCU_PLUS_SDK_PATH)/source/networking/enet/core/examples/tsn/media_clock_recovery_demo",
         "$(MCU_PLUS_SDK_PATH)/source/networking/tsn/tsn-stack/tsn_avb/avb_if",
         "${MCU_PLUS_SDK_PATH}/source/board/ethphy/enet/rtos_drivers/include",
         "${MCU_PLUS_SDK_PATH}/source/board/ethphy/port",
@@ -132,9 +132,8 @@ const defines_r5f_cdce_mcr = {
         'AVTP_DIRECT_MODE=1',
         'GPTP_ENABLED=1',
         'GPTP_QUICKSYNC=1',
-        'GPTP_SLAVE=1',
-        'MCASP_PLAYBACK=1',
-        'AVTP_CRF_LISTENER=1',
+        'GPTP_MASTER=1',
+        'AVTP_CRF_TALKER=1',
         'CDCE_MCR=1',
     ],
 };
@@ -200,7 +199,7 @@ function getComponentProperty() {
 
     property.dirPath = path.resolve(__dirname, "..");
     property.type = "executable";
-    property.name = "cdce_crf_slave";
+    property.name = "crf_master";
     property.isInternal = false;
     property.buildOptionCombos = buildOptionCombos;
 
