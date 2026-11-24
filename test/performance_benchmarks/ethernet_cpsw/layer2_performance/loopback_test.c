@@ -99,6 +99,31 @@ uint32_t EnetApp_getTxTimestamp(EnetLpbk_Obj *perCtxt,
 
 uint32_t EnetApp_getCurrentTime(EnetLpbk_Obj *perCtxt);
 
+static uint32_t gTxLatNs[ENETLPBK_TEST_PKT_NUM];
+static uint32_t gRxLatNs[ENETLPBK_TEST_PKT_NUM];
+
+/* Sorts lat[] in place (insertion sort, n is small) and prints min, p50 and p99 (nearest rank) */
+static void EnetApp_printLatencyStats(const char *name, uint32_t *lat, uint32_t n)
+{
+    uint32_t i, j, key;
+
+    if (n == 0U)
+    {
+        return;
+    }
+    for (i = 1U; i < n; i++)
+    {
+        key = lat[i];
+        for (j = i; (j > 0U) && (lat[j - 1U] > key); j--)
+        {
+            lat[j] = lat[j - 1U];
+        }
+        lat[j] = key;
+    }
+    EnetAppUtils_print("%s Latency: min %6u ns, p50 %6u ns, p99 %6u ns\r\n",
+                       name, lat[0U], lat[(n - 1U) / 2U], lat[((99U * n + 99U) / 100U) - 1U]);
+}
+
 static void EnetApp_ptpPacketHandlerTask(void *args);
 
 int32_t EnetApp_clearHostMacEntrySecureBit(EnetLpbk_Obj* perCtxt, uint8_t vlanId);
@@ -343,6 +368,7 @@ static void EnetApp_ptpPacketHandlerTask(void *args)
     EnetDma_Pkt *pktInfo = NULL;
     EnetLpbk_Obj* pAppObj = (EnetLpbk_Obj*) args;
     uint32_t pktCnt = 0;
+    uint32_t latCnt = 0;
 
     gEnetLpbk.totalTxCnt = 0U;
     for (pktCnt = 0U; pktCnt < ENETLPBK_TEST_PKT_NUM; pktCnt++)
@@ -416,6 +442,9 @@ static void EnetApp_ptpPacketHandlerTask(void *args)
                 EnetAppUtils_print("Tx Latency: %6u ns\r\n", (pktWireEgressTime - txSubmitTime_ns));
                 EnetAppUtils_print("Rx Latency: %6u ns\r\n", (rxRetriveTime_ns - pktWireIngressTime));
                 EnetAppUtils_print("End2End Latency: %6u ns\r\n", (rxRetriveTime_ns - txSubmitTime_ns));
+                gTxLatNs[latCnt] = pktWireEgressTime - txSubmitTime_ns;
+                gRxLatNs[latCnt] = rxRetriveTime_ns - pktWireIngressTime;
+                latCnt++;
             }
 
 
@@ -424,6 +453,8 @@ static void EnetApp_ptpPacketHandlerTask(void *args)
 
     EnetAppUtils_print("---------------------------\r\n");
     EnetAppUtils_print("Profiled %d packets \r\n", pktCnt);
+    EnetApp_printLatencyStats("Tx", gTxLatNs, latCnt);
+    EnetApp_printLatencyStats("Rx", gRxLatNs, latCnt);
     SemaphoreP_post(&gEnetLpbk.txDoneSemObj);
 
     TaskP_destruct(&gEnetLpbk.txTaskObj);
