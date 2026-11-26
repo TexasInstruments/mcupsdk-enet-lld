@@ -66,7 +66,7 @@
 #include "enet_udma_memcfg.h"
 #include "enet_udma_defines.h"
 
-#include <utils/enet_appmemutils.c>
+#include <enet_appmemutils.h>
 
 /* ========================================================================== */
 /*                           Macros & Typedefs                                */
