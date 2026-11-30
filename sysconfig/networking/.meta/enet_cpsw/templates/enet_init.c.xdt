@@ -55,7 +55,11 @@ void EnetApp_fixPinmux();
 %}
 
 #define ENETAPP_PHY_STATEHANDLER_TASK_PRIORITY        (7U)
+%if (soc == "am62x"){
+#define ENETAPP_PHY_STATEHANDLER_TASK_STACK           (8 * 1024)
+%}else{
 #define ENETAPP_PHY_STATEHANDLER_TASK_STACK           (3 * 1024)
+%}
 #define AppEventId_CPSW_PERIODIC_POLL                 (1 << 3)
 
 #define ENETAPP_NUM_IET_VERIFY_ATTEMPTS               (20U)
