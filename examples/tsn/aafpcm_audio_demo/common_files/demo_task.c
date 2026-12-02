@@ -140,7 +140,11 @@ CrfTask_Params EnetApp_crfTaskParams = {
 #else
     .role                   = CLOCK_REC_ROLE_LISTENER,
 #endif
+#if  defined(AUTOPHY_MCR)
     .clkSrc                 = CLOCK_REC_SOURCE_PHY,
+#else
+    .clkSrc                 = CLOCK_REC_SOURCE_CDCE,
+#endif
     .correctionFlags        = CLOCK_REC_CORRECT_FREQUENCY | CLOCK_REC_CORRECT_PHASE,
     .parentClockFrequency   = 48000,
     .nominalFrequency       = 48000,
