@@ -199,7 +199,7 @@ const lnkfiles = {
 
 const syscfgfile = "../example.syscfg";
 
-const readmeDoxygenPageTag = "EXAMPLES_ENET_CPSW_CDCE_CRF";
+const readmeDoxygenPageTag = "EXAMPLES_ENET_CPSW_CRF_MASTER_SLAVE";
 
 const templates_freertos_r5f =
 [
